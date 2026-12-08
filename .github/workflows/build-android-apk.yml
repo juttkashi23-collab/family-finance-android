@@ -10,10 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore complete project archive
-        run: |
-          base64 --decode family-finance-source.zip.b64 > family-finance-source.zip
-          unzip -q family-finance-source.zip
+      - name: Extract app source
+        run: unzip -q family-finance-source.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 20
