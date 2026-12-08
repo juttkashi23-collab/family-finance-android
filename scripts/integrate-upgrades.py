@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path("src/App.jsx")
+from shutil import copyfile\nroot=Path('family-finance')\ntarget=root/'src/upgrades'\ntarget.mkdir(parents=True,exist_ok=True)\ncopyfile('upgrades/Upgrades.jsx', target/'Upgrades.jsx')\np=root/'src/App.jsx'
 s=p.read_text()
 if "import Upgrades from './upgrades/Upgrades'" not in s:
     s=s.replace("import { supabase, isConfigured } from './supabase'", "import { supabase, isConfigured } from './supabase'\nimport Upgrades from './upgrades/Upgrades'")
