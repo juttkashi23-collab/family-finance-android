@@ -14,6 +14,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Restore application source
+        run: |
+          unzip -q source/family-finance-android-apk-build.zip
+          cp -a family-finance/. .
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
