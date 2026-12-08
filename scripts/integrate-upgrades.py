@@ -9,7 +9,7 @@ copyfile("upgrades/Upgrades.jsx", target / "Upgrades.jsx")
 p = root / "src" / "App.jsx"
 s = p.read_text()
 old_import = "import { supabase, isConfigured } from './supabase'"
-new_import = old_import + "\\nimport Upgrades from './upgrades/Upgrades'"
+new_import = old_import + "\nimport Upgrades from './upgrades/Upgrades'"
 if "import Upgrades from './upgrades/Upgrades'" not in s:
     if old_import not in s:
         raise SystemExit("App.jsx import anchor not found")
@@ -17,7 +17,7 @@ if "import Upgrades from './upgrades/Upgrades'" not in s:
 
 s = s.replace("['Family',Users]]", "['Family',Users],['Upgrades',PiggyBank]]")
 anchor = "      <footer>Family Finance · Private family records · PKR · Cloud sync enabled</footer>"
-render = "      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }\\n" + anchor
+render = "      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }\n" + anchor
 if "tab==='Upgrades'&&<Upgrades" not in s:
     if anchor not in s:
         raise SystemExit("App.jsx render anchor not found")
