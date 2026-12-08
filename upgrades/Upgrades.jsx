@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Plus, Target, HandCoins, Landmark, Printer, Trash2, CheckCircle2 } from 'lucide-react'
-import { supabase } from './supabase'
+import { supabase } from '../supabase'
 
 const money = n => new Intl.NumberFormat('en-PK',{style:'currency',currency:'PKR',maximumFractionDigits:0}).format(Number(n||0))
 const today = () => new Date().toISOString().slice(0,10)
