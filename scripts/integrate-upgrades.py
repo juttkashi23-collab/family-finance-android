@@ -23,8 +23,10 @@ realtime_add = realtime_anchor + "\n" + "\n".join([
     "      .on('postgres_changes',{event:'*',schema:'public',table:'assets',filter:\`family_id=eq.\${family.id}\`},()=>loadData())",
     "      .on('postgres_changes',{event:'*',schema:'public',table:'liabilities',filter:\`family_id=eq.\${family.id}\`},()=>loadData())"
 ])
-if realtime_anchor in s:
-    s = s.replace(realtime_anchor, realtime_add)
+if "table:'savings_goals'" not in s:
+    if "      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())" not in s:
+        raise SystemExit("Realtime subscription anchor not found")
+    s = s.replace("      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())", "      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'savings_goals',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'loans_debts',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'loan_repayments',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'assets',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'liabilities',filter:`family_id=eq.${family.id}`},()=>loadData())")
 
 s = s.replace("['Family',Users]]", "['Family',Users],['Upgrades',PiggyBank]]")
 anchor = "      <footer>Family Finance · Private family records · PKR · Cloud sync enabled</footer>"
