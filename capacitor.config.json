@@ -1,0 +1,9 @@
+{
+  "appId": "pk.familyfinance.app",
+  "appName": "Family Finance",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
