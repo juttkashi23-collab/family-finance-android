@@ -1,0 +1,6 @@
+-- The live Family Finance database has already been provisioned in the connected
+-- Supabase project. This starter-era schema file is intentionally not a runnable
+-- migration because its column names and profile model do not match the active
+-- database. See SETUP.md and README.md for the active project reference and schema.
+-- For a new Supabase project, export the live schema from Supabase or ask for a
+-- fresh migration generated from the current database before running SQL.
