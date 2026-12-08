@@ -70,7 +70,7 @@ export default function Upgrades({familyId,accounts,transactions,onRefresh,userI
   const liabilityTotal=liabilities.reduce((s,x)=>s+Number(x.outstanding_amount),0)
   const loanReceivable=loans.filter(x=>x.direction==='lent').reduce((s,x)=>s+Number(x.outstanding_amount),0)
   const loanPayable=loans.filter(x=>x.direction==='borrowed').reduce((s,x)=>s+Number(x.outstanding_amount),0)
-  const cashTotal=accounts.reduce((s,a)=>s+Number(a.opening_balance||0),0)+transactions.reduce((s,t)=>s+(t.transaction_type==='income'?Number(t.amount):t.transaction_type==='expense'?-Number(t.amount):0)+(t.transaction_type==='transfer'?0:0),0)
+  const cashTotal=accounts.reduce((s,a)=>s+Number(a.balance||0),0)
   const netWorth=assetTotal+loanReceivable+cashTotal-liabilityTotal-loanPayable
   const monthly=useMemo(()=>{const m={};transactions.filter(t=>t.occurred_on?.slice(0,7)===today().slice(0,7)).forEach(t=>{m[t.category||t.transaction_type]=(m[t.category||t.transaction_type]||0)+Number(t.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])},[transactions])
   const tabs=['Savings goals','Loans & debts','Net worth','Analytics']
