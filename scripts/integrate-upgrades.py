@@ -112,13 +112,15 @@ if "async function enableBiometricLock" not in s:
     s = s.replace(anchor, patch, 1)
 
 s = s.replace("['Upgrades',PiggyBank]]", "['Upgrades',PiggyBank],['Security',ShieldCheck]]", 1)
-security_anchor = "      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }"
 security_render = """      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}
-""" + security_anchor
+"""
 if "tab==='Security'&&" not in s:
-    if security_anchor not in s:
-        raise SystemExit("Security render anchor not found")
-    s = s.replace(security_anchor, security_render, 1)
+    needle = "      {tab==='Upgrades'&&<Upgrades"
+    position = s.find(needle)
+    if position < 0:
+        raise SystemExit("Upgrades render line not found")
+    s = s[:position] + security_render + s[position:]
+
 
 overlay_anchor = "    </main>\n    {showForm&&"
 overlay = """    </main>
