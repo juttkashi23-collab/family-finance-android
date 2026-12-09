@@ -161,6 +161,46 @@ jobs:
           @media(max-width:900px){.sidebar{width:min(290px,84vw);box-shadow:20px 0 60px #102f2940}.main{margin-left:0;padding:0 20px calc(100px + env(safe-area-inset-bottom))}.dashboard-content{grid-template-columns:1fr}.mobile-bottom-nav{position:fixed;z-index:15;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px;background:#ffffffed;border:1px solid #e4ebe4;border-radius:18px;box-shadow:0 10px 34px #102f2924;backdrop-filter:blur(18px)}.mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;border-radius:12px;color:#839188;padding:7px 2px;font-size:9px;font-weight:700}.mobile-bottom-nav button.active{background:#edf5e4;color:#285c3e}.mobile-bottom-nav button.active svg{stroke-width:2.5}.topbar{height:72px}}
           @media(max-width:600px){.main{padding-left:14px;padding-right:14px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}.dashboard-intro{padding:21px 0 14px;align-items:flex-start}.dashboard-intro h1{font-size:24px}.dashboard-intro p{font-size:11px}.date-chip{font-size:9px;padding:8px 9px}.dashboard-hero{padding:21px 18px 16px;border-radius:19px}.hero-balance{font-size:31px}.hero-actions{gap:7px;margin-top:18px}.hero-actions button{flex:1;flex-direction:column;gap:5px;padding:9px 4px;font-size:9px}.action-icon{width:30px;height:30px}.dashboard-stats{gap:8px;margin-top:9px}.dashboard-stats .stat-card{min-height:110px;padding:12px;border-radius:14px}.stat-heading{font-size:8px;letter-spacing:.6px}.dashboard-stats .stat-card strong{font-size:17px}.dashboard-stats .stat-card small{font-size:9px}.dashboard-content{gap:10px;margin-top:10px}.panel{padding:15px;border-radius:15px}.panel-head h3{font-size:13px}.transaction-row{gap:9px}.transaction-row small{max-width:190px}.top-actions{gap:6px}.top-actions .secondary{padding:9px}.top-actions .primary{font-size:0;padding:10px}.top-actions .primary svg{margin:0}.mobile-bottom-nav{left:7px;right:7px;bottom:calc(6px + env(safe-area-inset-bottom));padding:6px}.mobile-bottom-nav button{font-size:8px}.upgrade-grid{grid-template-columns:1fr}}
           @media(prefers-reduced-motion:reduce){.hero-actions button,button{transition:none!important}}
+          /* Elegant Dark — premium charcoal, emerald and restrained gold */
+          :root{color-scheme:dark;--ff-bg:#0b1110;--ff-surface:#151e1b;--ff-ink:#f0f5f1;--ff-line:#293731;--ff-muted:#9aaba1}
+          body,#root,.app-shell,.main,.content,.page-content{background:#0b1110!important;color:#edf4ef!important}
+          .main{color:#edf4ef}
+          .topbar{background:#0e1714!important;border-color:#293731!important}
+          .topbar h2,.dashboard-intro h1,.panel-head h3,.transaction-row b,.account-row b{color:#edf4ef!important}
+          .topbar p,.dashboard-intro p,.dashboard-intro .eyebrow,.date-chip,.transaction-row small,.account-row small{color:#9aaba1!important}
+          .date-chip,.secondary,.icon-button{background:#17221e!important;border:1px solid #34453b!important;color:#d6e5da!important}
+          .dashboard-hero{background:linear-gradient(115deg,#073b2c 0%,#07563c 55%,#94713a 145%)!important;box-shadow:0 18px 40px #0008!important;border:1px solid #28734f}
+          .hero-topline{color:#d2e5d8}.hero-live{color:#f1d48b}.hero-live i{background:#e5bd62;box-shadow:0 0 0 4px #e5bd6222}
+          .hero-actions button{background:#ffffff12;border-color:#ffffff24;color:#f3f7f4}
+          .action-icon{background:#d6b76c;color:#14231b}
+          .dashboard-stats .stat-card,.panel,.stat-card{background:#151e1b!important;border:1px solid #293731!important;color:#edf4ef!important;box-shadow:0 8px 24px #0004!important}
+          .dashboard-stats .stat-card:first-child{background:#151e1b!important;color:#edf4ef!important}
+          .dashboard-stats .stat-card:first-child span,.dashboard-stats .stat-card:first-child strong,.dashboard-stats .stat-card strong{color:#edf4ef!important}
+          .stat-heading,.dashboard-stats .stat-card small,.panel small,.panel p{color:#9aaba1!important}
+          .income-stat .stat-heading svg{color:#69c995}.expense-stat .stat-heading svg{color:#e5a06f}
+          .panel-head h3{color:#edf4ef!important}
+          .transaction-row,.account-row,.spend-mini-row{border-color:#293731!important}
+          .transaction-row b,.account-row b,.spend-mini-head strong{color:#e7f0e9!important}
+          .transaction-row small,.account-row small,.spend-mini-head span{color:#9aaba1!important}
+          .transaction-icon.income,.account-icon{background:#183629!important;color:#78d5a0!important}
+          .transaction-icon.expense{background:#38271f!important;color:#e9a77e!important}
+          .text-button{color:#d8b86c!important}.text-button:hover{color:#f1d99a!important}
+          .bar-track{background:#2a3831!important}.bar-fill{background:linear-gradient(90deg,#d4b56a,#24885b)!important}
+          .hint{background:#19241f!important;border-color:#34443a!important;color:#cbd9cf!important}
+          .modal{background:#151e1b!important;border-color:#34443a!important;color:#edf4ef!important}
+          .modal input,.modal select,.auth-card input,.modal textarea{background:#0e1714!important;border:1px solid #34443a!important;color:#edf4ef!important}
+          .modal label,.auth-card label{color:#c7d5cb!important}
+          .modal input:focus,.modal select:focus,.auth-card input:focus{border-color:#c8a95f!important;box-shadow:0 0 0 3px #c8a95f22!important}
+          .auth-wrap,.setup-wrap{background:radial-gradient(ellipse at 50% 0,#163b2b 0,transparent 55%),#0b1110!important}
+          .auth-card,.setup-card{background:#151e1b!important;border:1px solid #34443a!important;color:#edf4ef!important;box-shadow:0 22px 65px #0008!important}
+          .mobile-bottom-nav{background:#121b18ed!important;border-color:#34443a!important;box-shadow:0 10px 34px #0009!important}
+          .mobile-bottom-nav button{color:#91a49a!important}.mobile-bottom-nav button.active{background:#1c3d2d!important;color:#e4c878!important}
+          .sidebar{background:#0c1512!important;border-color:#26372e!important}
+          .sidebar .nav-item{color:#aebfb4!important}.sidebar .nav-item.active{background:#1a3a2b!important;color:#e4c878!important}
+          .primary{background:linear-gradient(110deg,#176345,#23875a)!important;color:#fff!important;box-shadow:0 5px 16px #0005!important}
+          .primary:hover{background:#24875c!important}
+          button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d4b56a!important;outline-offset:2px}
+          @media(max-width:900px){.mobile-bottom-nav{background:#121b18ed!important}}
           THEME
       - uses: actions/setup-node@v4
         with:
