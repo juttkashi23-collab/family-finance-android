@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Plus, Target, HandCoins, Landmark, Printer, Trash2, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../supabase'
 import { Capacitor } from '@capacitor/core'
-import { Printer } from '@capgo/capacitor-printer'
+import { Printer as NativePrinter } from '@capgo/capacitor-printer'
 
 const money = n => new Intl.NumberFormat('en-PK',{style:'currency',currency:'PKR',maximumFractionDigits:0}).format(Number(n||0))
-async function printFinanceReport(){if(Capacitor.isNativePlatform()) await Printer.printWebView({name:'Family Finance Report'}); else window.print()}
+async function printFinanceReport(){if(Capacitor.isNativePlatform()) await NativePrinter.printWebView({name:'Family Finance Report'}); else window.print()}
 const today = () => new Date().toISOString().slice(0,10)
 const blankGoal = {name:'',target_amount:'',saved_amount:'0',target_date:'',notes:''}
 const blankLoan = {direction:'lent',person_name:'',principal_amount:'',outstanding_amount:'',account_id:'',started_on:today(),due_date:'',notes:''}
