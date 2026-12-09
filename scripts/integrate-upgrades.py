@@ -134,6 +134,43 @@ if "biometric-lock-card" not in s:
         raise SystemExit("Biometric overlay anchor not found")
     s = s.replace(overlay_anchor, overlay, 1)
 
+# Rework the dashboard for a cleaner premium, mobile-first experience.
+dashboard_render = r"""      {tab==='Dashboard'&&<>
+        <section className="dashboard-intro">
+          <div><span className="eyebrow">YOUR HOUSEHOLD, AT A GLANCE</span><h1>Good {new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}</h1><p>Here is your family’s money overview.</p></div>
+          <div className="date-chip"><CalendarDays size={14}/> {new Date().toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'})}</div>
+        </section>
+        <section className="dashboard-hero">
+          <div className="hero-topline"><span><Wallet size={15}/> TOTAL AVAILABLE BALANCE</span><span className="hero-live"><i/> LIVE</span></div>
+          <strong className="hero-balance">{money(totalBalance)}</strong>
+          <div className="hero-caption">Across your family accounts</div>
+          <div className="hero-actions">
+            <button onClick={()=>openNewTransaction('income')}><span className="action-icon"><ArrowDownLeft size={17}/></span><span>Add income</span></button>
+            <button onClick={()=>openNewTransaction('expense')}><span className="action-icon"><ArrowUpRight size={17}/></span><span>Add expense</span></button>
+            <button onClick={()=>openNewTransaction('transfer')}><span className="action-icon"><ArrowLeftRight size={17}/></span><span>Transfer</span></button>
+          </div>
+          <div className="hero-orb hero-orb-one"/><div className="hero-orb hero-orb-two"/>
+        </section>
+        <section className="stats-grid dashboard-stats">
+          <div className="stat-card income-stat"><div className="stat-heading"><span className="stat-dot income-dot"/><span>INCOME THIS MONTH</span><ArrowDownLeft size={17}/></div><strong>{money(income)}</strong><small>Money received this month</small></div>
+          <div className="stat-card expense-stat"><div className="stat-heading"><span className="stat-dot expense-dot"/><span>SPENT THIS MONTH</span><ArrowUpRight size={17}/></div><strong>{money(expenses)}</strong><small>Household expenses this month</small></div>
+        </section>
+        <section className="content-grid dashboard-content">
+          <Panel title="Recent activity" action={<button className="text-button" onClick={()=>setTab('Transactions')}>See all →</button>}>{transactions.length?<TransactionList items={transactions.slice(0,6)}/>:<Empty text="Your recent income and expenses will appear here."/>}</Panel>
+          <Panel title="Your accounts" action={<button className="text-button" onClick={()=>setShowAccountForm(true)}>+ Add account</button>}>{accountBalances.length?accountBalances.map(a=><div className="account-row" key={a.id}><div className="account-icon"><Wallet size={17}/></div><div className="grow"><b>{a.name}</b><small>{accountLabel(a.account_type)}</small></div><strong>{money(a.balance)}</strong></div>):<Empty text="Add cash, bank or mobile wallet accounts."/>}</Panel>
+        </section>
+        <section className="panel section-gap dashboard-budget"><PanelHead title="Monthly budget progress" action={<button className="text-button" onClick={()=>setTab('Budgets')}>View budgets →</button>}/>{currentBudgets.length?currentBudgets.slice(0,4).map(b=><BudgetBar key={b.id} item={b}/>):<Empty text="Set a monthly budget to keep household spending on track."/>}</section>
+        {spendByCategory.length>0&&<section className="panel section-gap dashboard-spend"><PanelHead title="Where your money goes" action={<button className="text-button" onClick={()=>setTab('Reports')}>Full report →</button>}/>{spendByCategory.slice(0,3).map(([category,amount],i)=><div className="spend-mini-row" key={category}><div className="spend-mini-head"><span><i className={'spend-dot spend-dot-'+i}/>{category}</span><strong>{money(amount)}</strong></div><div className="bar-track"><div className="bar-fill" style={{width:(expenses?Math.max(1,amount/expenses*100):0)+'%'}}/></div></div>)}</section>}
+      </>}"""
+import re
+s, dashboard_count = re.subn(r"      \{tab==='Dashboard'&&<>.*?</>\}", lambda _: dashboard_render, s, count=1, flags=re.S)
+if dashboard_count != 1:
+    raise SystemExit("Could not replace existing dashboard section")
+# Add an always-accessible five-item mobile navigation; the full drawer remains available for other sections.
+mobile_nav = """    <nav className="mobile-bottom-nav">{[['Dashboard',LayoutDashboard],['Transactions',ReceiptText],['Accounts',Wallet],['Budgets',PiggyBank],['Reports',ChartNoAxesColumn]].map(([name,Icon])=><button key={name} className={tab===name?'active':''} onClick={()=>setTab(name)}><Icon size={19}/><span>{name==='Transactions'?'Activity':name}</span></button>)}</nav>
+"""
+if "mobile-bottom-nav" not in s:
+    s=s.replace("      <footer>Family Finance",mobile_nav+"      <footer>Family Finance",1)
 # Include native biometric permission in the freshly generated Android manifest.
 p.write_text(s)
 manifest = root / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
