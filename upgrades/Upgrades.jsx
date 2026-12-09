@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Plus, Target, HandCoins, Landmark, Printer, Trash2, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../supabase'
+import { Capacitor } from '@capacitor/core'
+import { Printer } from '@capgo/capacitor-printer'
 
 const money = n => new Intl.NumberFormat('en-PK',{style:'currency',currency:'PKR',maximumFractionDigits:0}).format(Number(n||0))
+async function printFinanceReport(){if(Capacitor.isNativePlatform()) await Printer.printWebView({name:'Family Finance Report'}); else window.print()}
 const today = () => new Date().toISOString().slice(0,10)
 const blankGoal = {name:'',target_amount:'',saved_amount:'0',target_date:'',notes:''}
 const blankLoan = {direction:'lent',person_name:'',principal_amount:'',outstanding_amount:'',account_id:'',started_on:today(),due_date:'',notes:''}
@@ -75,7 +78,7 @@ export default function Upgrades({familyId,accounts,transactions,onRefresh,userI
   const monthly=useMemo(()=>{const m={};transactions.filter(t=>t.occurred_on?.slice(0,7)===today().slice(0,7)&&t.transaction_type!=='transfer').forEach(t=>{const key=(t.transaction_type==='income'?'Income · ':'Expense · ')+(t.category||'Uncategorised');m[key]=(m[key]||0)+Number(t.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])},[transactions]); const monthTotals=useMemo(()=>{const totals={income:0,expense:0};transactions.filter(t=>t.transaction_type!=='transfer').forEach(t=>{const month=t.occurred_on?.slice(0,7);if(month===today().slice(0,7))totals[t.transaction_type]+=Number(t.amount)});return totals},[transactions]); const previousTotals=useMemo(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const key=d.toISOString().slice(0,7);const totals={income:0,expense:0};transactions.filter(t=>t.transaction_type!=='transfer'&&t.occurred_on?.slice(0,7)===key).forEach(t=>{totals[t.transaction_type]+=Number(t.amount)});return totals},[transactions])
   const tabs=['Savings goals','Loans & debts','Net worth','Analytics']
   return <section className="panel section-gap">
-    <div className="panel-head"><div><h3>Family Finance tools</h3><p className="muted">Savings, liabilities and a clearer view of your finances</p></div><button className="secondary" onClick={()=>window.print()}><Printer size={15}/> PDF / Print</button></div>
+    <div className="panel-head"><div><h3>Family Finance tools</h3><p className="muted">Savings, liabilities and a clearer view of your finances</p></div><button className="secondary" onClick={printFinanceReport}><Printer size={15}/> PDF / Print</button></div>
     <div className="upgrade-tabs">{tabs.map(x=><button key={x} className={section===x?'selected':''} onClick={()=>setSection(x)}>{x}</button>)}</div>
     {(error||notice)&&<div className={error?'error-banner':'notice'}>{error||notice}</div>}
     {busy&&<p className="muted">Loading your finance tools…</p>}
