@@ -33,7 +33,7 @@ native_imports = "\nimport { Capacitor } from '@capacitor/core'\nimport { App as
 if "from '@capgo/capacitor-native-biometric'" not in s:
     s = s.replace("import Upgrades from './upgrades/Upgrades'", "import Upgrades from './upgrades/Upgrades'" + native_imports, 1)
 if "import { Printer } from '@capgo/capacitor-printer'" not in s:
-    s = s.replace("import { NativeBiometric } from '@capgo/capacitor-native-biometric'", "import { NativeBiometric } from '@capgo/capacitor-native-biometric'\\nimport { Printer } from '@capgo/capacitor-printer'", 1)
+    s = s.replace("import { NativeBiometric } from '@capgo/capacitor-native-biometric'", "import { NativeBiometric } from '@capgo/capacitor-native-biometric'\nimport { Printer } from '@capgo/capacitor-printer'", 1)
 
 if "const [biometricEnabled" not in s:
     anchor = "  const [inviteInput,setInviteInput] = useState('')\n"
@@ -131,6 +131,15 @@ if "biometric-lock-card" not in s:
 
 # Include native biometric permission in the freshly generated Android manifest.
 p.write_text(s)
+manifest = root / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
+if manifest.exists():
+    manifest_text = manifest.read_text()
+    permission = '    <uses-permission android:name="android.permission.USE_BIOMETRIC" />'
+    if "android.permission.USE_BIOMETRIC" not in manifest_text:
+        manifest_text = manifest_text.replace("<manifest", "<manifest", 1)
+        close = manifest_text.find(">")
+        manifest_text = manifest_text[:close+1] + "\\n" + permission + manifest_text[close+1:]
+        manifest.write_text(manifest_text)
 style = root / "src" / "style.css"
 style.write_text(style.read_text() + """
 .upgrade-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
