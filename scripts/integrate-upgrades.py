@@ -111,7 +111,7 @@ if "async function enableBiometricLock" not in s:
     s = s.replace(anchor, patch, 1)
 
 # Add both new destinations to the existing sidebar.
-s = s.replace("['Family',Users]]", "['Family',Users],['Upgrades',PiggyBank],['Security',ShieldCheck]]", 1)
+s = s.replace("['Family',Users]]", "['Family',Users],['Goals & Tools',PiggyBank],['Security',ShieldCheck]]", 1)
 upgrades_render = '''      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }'''
 security_render = '''      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}'''
 if "tab==='Upgrades'&&" not in s or "tab==='Security'&&" not in s:
@@ -167,7 +167,7 @@ s, dashboard_count = re.subn(r"      \{tab==='Dashboard'&&<>.*?</>\}", lambda _:
 if dashboard_count != 1:
     raise SystemExit("Could not replace existing dashboard section")
 # Add an always-accessible five-item mobile navigation; the full drawer remains available for other sections.
-mobile_nav = """    <nav className="mobile-bottom-nav">{[['Dashboard',LayoutDashboard],['Transactions',ReceiptText],['Accounts',Wallet],['Budgets',PiggyBank],['Reports',ChartNoAxesColumn]].map(([name,Icon])=><button key={name} className={tab===name?'active':''} onClick={()=>setTab(name)}><Icon size={19}/><span>{name==='Transactions'?'Activity':name}</span></button>)}</nav>
+mobile_nav = """    <nav className="mobile-bottom-nav">{[['Dashboard',LayoutDashboard],['Transactions',ReceiptText],['Upgrades',PiggyBank],['Accounts',Wallet],['Reports',ChartNoAxesColumn]].map(([name,Icon])=><button key={name} className={tab===name?'active':''} onClick={()=>setTab(name)}><Icon size={19}/><span>{name==='Transactions'?'Activity':name==='Upgrades'?'Goals':name}</span></button>)}</nav>
 """
 if "mobile-bottom-nav" not in s:
     s=s.replace("      <footer>Family Finance",mobile_nav+"      <footer>Family Finance",1)
