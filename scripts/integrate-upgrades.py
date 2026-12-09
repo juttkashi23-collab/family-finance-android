@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from shutil import copyfile
 
@@ -115,11 +116,11 @@ s = s.replace("['Upgrades',PiggyBank]]", "['Upgrades',PiggyBank],['Security',Shi
 security_render = """      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}
 """
 if "tab==='Security'&&" not in s:
-    needle = "      {tab==='Upgrades'&&<Upgrades"
-    position = s.find(needle)
-    if position < 0:
-        raise SystemExit("Upgrades render line not found")
-    s = s[:position] + security_render + s[position:]
+    footer_match = re.search(r"^\\s*<footer\\b", s, re.MULTILINE)
+    if not footer_match:
+        raise SystemExit("App footer insertion point not found")
+    position = footer_match.start()
+    s = s[:position] + security_render + "\\n" + s[position:]
 
 
 overlay_anchor = "    </main>\n    {showForm&&"
