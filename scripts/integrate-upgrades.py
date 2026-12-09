@@ -32,6 +32,8 @@ if "import Upgrades from './upgrades/Upgrades'" not in s:
 native_imports = "\nimport { Capacitor } from '@capacitor/core'\nimport { App as CapacitorApp } from '@capacitor/app'\nimport { NativeBiometric } from '@capgo/capacitor-native-biometric'"
 if "from '@capgo/capacitor-native-biometric'" not in s:
     s = s.replace("import Upgrades from './upgrades/Upgrades'", "import Upgrades from './upgrades/Upgrades'" + native_imports, 1)
+if "import { Printer } from '@capgo/capacitor-printer'" not in s:
+    s = s.replace("import { NativeBiometric } from '@capgo/capacitor-native-biometric'", "import { NativeBiometric } from '@capgo/capacitor-native-biometric'\\nimport { Printer } from '@capgo/capacitor-printer'", 1)
 
 if "const [biometricEnabled" not in s:
     anchor = "  const [inviteInput,setInviteInput] = useState('')\n"
