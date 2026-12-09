@@ -108,6 +108,59 @@ jobs:
           @media(max-width:900px){.sidebar{box-shadow:18px 0 55px #10291f35}.main{padding-left:20px;padding-right:20px}}
           @media(max-width:600px){.main{padding-left:14px;padding-right:14px}.welcome{padding-top:24px}.stat-card{border-radius:15px;padding:15px}.panel{border-radius:15px;padding:15px}.stat-card:first-child{grid-column:span 2}.topbar{height:70px}.modal{padding:20px;border-radius:18px}.auth-card{padding:26px 22px}}
           @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+          /* Family Finance 2026 — calm premium fintech system */
+          :root{--ff-ink:#17362e;--ff-muted:#7b8c83;--ff-green:#174b3c;--ff-green-2:#24684e;--ff-lime:#d7f27a;--ff-paper:#f5f7f3;--ff-line:#e7ece6}
+          body{background:var(--ff-paper);color:var(--ff-ink)}
+          .app-shell{min-height:100dvh;background:radial-gradient(ellipse at 90% 0%,#e8efe4 0,transparent 35%),var(--ff-paper)}
+          .sidebar{width:258px;background:#102f29;padding:25px 17px 18px;box-shadow:8px 0 35px #102f2910}
+          .brand{padding:0 8px 25px}.brand b{font-size:15px;letter-spacing:-.4px}.brand-mark{background:var(--ff-lime);color:#183b2f;border-radius:13px}
+          .sidebar nav{gap:5px;padding-top:22px}.nav-item{min-height:44px;border-radius:12px;font-size:12px;letter-spacing:.05px}
+          .nav-item.active{background:#d7f27a;color:#183b2f;box-shadow:0 5px 16px #061d1725}.nav-item:hover:not(.active){background:#ffffff12}
+          .sidebar-bottom{border-top:1px solid #ffffff1b;padding-top:13px}.member-pill{border:0}.member-pill b{color:#f3f8f3}.member-pill small{color:#a9c2b6}
+          .main{margin-left:258px;max-width:1660px;padding:0 clamp(20px,3.3vw,48px) 35px}
+          .topbar{height:78px;border-color:var(--ff-line)}.topbar h2{font-size:18px;color:#203e33}.topbar p{font-size:11px;color:#829087}
+          .primary{background:#1b5944;border-radius:12px;box-shadow:0 5px 15px #174b3c20}.primary:hover{background:#144734}
+          .secondary,.icon-button{background:#fff;border:1px solid #e3eae3;color:#315e4b;border-radius:12px}
+          .dashboard-intro{display:flex;align-items:end;justify-content:space-between;gap:14px;padding:27px 0 17px}
+          .dashboard-intro .eyebrow{font-size:9px;letter-spacing:1.8px;color:#64816f}
+          .dashboard-intro h1{font:800 clamp(24px,3vw,31px) Manrope,sans-serif;letter-spacing:-1.1px;color:#183c30;margin:7px 0 3px}
+          .dashboard-intro p{font-size:12px;color:#78887f;margin:0}
+          .date-chip{display:flex;align-items:center;gap:7px;border:1px solid #e3eae3;border-radius:30px;background:#fff;color:#64786c;padding:9px 13px;font-size:11px;white-space:nowrap}
+          .dashboard-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:23px;padding:25px 27px 19px;background:linear-gradient(112deg,#123a30 0%,#1c5b43 58%,#347753 100%);color:#fff;box-shadow:0 16px 34px #174b3c24}
+          .hero-topline{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;color:#c3d9cc;font-size:9px;font-weight:800;letter-spacing:1.5px}
+          .hero-topline>span:first-child{display:flex;align-items:center;gap:8px}.hero-live{display:flex;align-items:center;gap:6px;color:#e0f5bd;font-size:8px;letter-spacing:1.1px}.hero-live i{width:6px;height:6px;border-radius:50%;background:#d7f27a;box-shadow:0 0 0 4px #d7f27a20}
+          .hero-balance{display:block;position:relative;z-index:1;margin:13px 0 2px;font:800 clamp(30px,4vw,42px) Manrope,sans-serif;letter-spacing:-1.7px;color:#fff;line-height:1.2;overflow-wrap:anywhere}
+          .hero-caption{position:relative;z-index:1;color:#b9d2c4;font-size:11px}
+          .hero-actions{display:flex;gap:9px;margin-top:22px;position:relative;z-index:1}
+          .hero-actions button{display:flex;align-items:center;gap:9px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:#f5faf5;padding:9px 13px;font-size:11px;font-weight:700}
+          .hero-actions button:hover{background:#ffffff22;border-color:#ffffff40}
+          .action-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#d7f27a;color:#1a4938}
+          .hero-orb{position:absolute;border-radius:50%;z-index:-1;pointer-events:none}.hero-orb-one{width:260px;height:260px;right:-55px;top:-150px;border:1px solid #ffffff16;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}.hero-orb-two{width:140px;height:140px;right:14%;bottom:-110px;background:#d7f27a10}
+          .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+          .dashboard-stats .stat-card{min-height:118px;padding:16px 18px;border-radius:17px;box-shadow:0 5px 18px #183b2d08}
+          .dashboard-stats .stat-card:after{display:none}.dashboard-stats .stat-card:first-child{background:#fff;color:var(--ff-ink);border:1px solid var(--ff-line)}
+          .dashboard-stats .stat-card:first-child span,.dashboard-stats .stat-card:first-child strong{color:inherit}
+          .stat-heading{display:flex;align-items:center;gap:7px;color:#78877f;font-size:9px;font-weight:800;letter-spacing:1px}.stat-heading svg{margin-left:auto}
+          .income-stat .stat-heading svg{color:#27875a}.expense-stat .stat-heading svg{color:#c47b51}
+          .stat-dot{width:7px;height:7px;border-radius:50%}.income-dot{background:#48a978}.expense-dot{background:#d28a5e}
+          .dashboard-stats .stat-card strong{font-size:clamp(19px,2.2vw,25px);letter-spacing:-.7px;color:#1a4032}
+          .dashboard-stats .stat-card small{font-size:10px;color:#8a9890}
+          .dashboard-content{grid-template-columns:1.25fr .95fr;gap:14px;margin-top:15px}
+          .panel,.stat-card{border:1px solid #e6ece6;border-radius:17px;background:#fff;box-shadow:0 6px 22px #193c2e08}
+          .panel{padding:19px}.panel-head{margin-bottom:13px}.panel-head h3{font-size:14px;color:#234537;letter-spacing:-.2px}
+          .transaction-row,.account-row{padding:12px 0;border-color:#eef2ee}.transaction-row b,.account-row b{font-size:12px;color:#29483a}.transaction-row small,.account-row small{font-size:10px;color:#89968e}
+          .transaction-icon,.account-icon{width:36px;height:36px;border-radius:11px}
+          .account-icon{background:#edf4ec;color:#367351}.transaction-icon.income{background:#e9f5e9;color:#268253}.transaction-icon.expense{background:#fff1e9;color:#bd7048}
+          .text-button{font-size:11px;color:#347553}.text-button:hover{color:#163e2f}
+          .dashboard-budget,.dashboard-spend{margin-top:14px}.budget-item{padding:11px 0}.bar-track{height:8px;background:#edf2ed}.bar-fill{background:linear-gradient(90deg,#83b95f,#327a53)}
+          .spend-mini-row{padding:10px 0;border-top:1px solid #eef2ee}.spend-mini-row:first-of-type{border-top:0}.spend-mini-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;margin-bottom:5px}.spend-mini-head span{display:flex;align-items:center;gap:8px;color:#53695d}.spend-mini-head strong{font-size:11px;color:#29483a}.spend-dot{width:8px;height:8px;border-radius:3px;background:#5e9c70}.spend-dot-1{background:#c7a35e}.spend-dot-2{background:#7194b9}
+          .section-gap{margin-top:14px}.hint{border:1px solid #e8eee8;background:#f6f8f5;border-radius:11px}
+          .modal{border:1px solid #e4ebe4;border-radius:21px;box-shadow:0 24px 70px #102f2933}.modal input,.modal select,.auth-card input{border:1px solid #dfe8df;border-radius:11px;background:#fbfcfa}.modal input:focus,.modal select:focus,.auth-card input:focus{border-color:#76a77d;box-shadow:0 0 0 3px #76a77d20}
+          .auth-wrap,.setup-wrap{background:radial-gradient(ellipse at 50% 0,#e3efdc 0,transparent 55%),#f4f7f3}.auth-card,.setup-card{border:1px solid #e5ece4;border-radius:23px;box-shadow:0 22px 65px #173b2d12}
+          .mobile-bottom-nav{display:none}
+          @media(max-width:900px){.sidebar{width:min(290px,84vw);box-shadow:20px 0 60px #102f2940}.main{margin-left:0;padding:0 20px calc(100px + env(safe-area-inset-bottom))}.dashboard-content{grid-template-columns:1fr}.mobile-bottom-nav{position:fixed;z-index:15;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px;background:#ffffffed;border:1px solid #e4ebe4;border-radius:18px;box-shadow:0 10px 34px #102f2924;backdrop-filter:blur(18px)}.mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;border-radius:12px;color:#839188;padding:7px 2px;font-size:9px;font-weight:700}.mobile-bottom-nav button.active{background:#edf5e4;color:#285c3e}.mobile-bottom-nav button.active svg{stroke-width:2.5}.topbar{height:72px}}
+          @media(max-width:600px){.main{padding-left:14px;padding-right:14px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}.dashboard-intro{padding:21px 0 14px;align-items:flex-start}.dashboard-intro h1{font-size:24px}.dashboard-intro p{font-size:11px}.date-chip{font-size:9px;padding:8px 9px}.dashboard-hero{padding:21px 18px 16px;border-radius:19px}.hero-balance{font-size:31px}.hero-actions{gap:7px;margin-top:18px}.hero-actions button{flex:1;flex-direction:column;gap:5px;padding:9px 4px;font-size:9px}.action-icon{width:30px;height:30px}.dashboard-stats{gap:8px;margin-top:9px}.dashboard-stats .stat-card{min-height:110px;padding:12px;border-radius:14px}.stat-heading{font-size:8px;letter-spacing:.6px}.dashboard-stats .stat-card strong{font-size:17px}.dashboard-stats .stat-card small{font-size:9px}.dashboard-content{gap:10px;margin-top:10px}.panel{padding:15px;border-radius:15px}.panel-head h3{font-size:13px}.transaction-row{gap:9px}.transaction-row small{max-width:190px}.top-actions{gap:6px}.top-actions .secondary{padding:9px}.top-actions .primary{font-size:0;padding:10px}.top-actions .primary svg{margin:0}.mobile-bottom-nav{left:7px;right:7px;bottom:calc(6px + env(safe-area-inset-bottom));padding:6px}.mobile-bottom-nav button{font-size:8px}.upgrade-grid{grid-template-columns:1fr}}
+          @media(prefers-reduced-motion:reduce){.hero-actions button,button{transition:none!important}}
           THEME
       - uses: actions/setup-node@v4
         with:
