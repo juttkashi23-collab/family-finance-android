@@ -116,11 +116,11 @@ s = s.replace("['Upgrades',PiggyBank]]", "['Upgrades',PiggyBank],['Security',Shi
 security_render = """      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}
 """
 if "tab==='Security'&&" not in s:
-    footer_match = re.search(r"^\\s*<footer\\b", s, re.MULTILINE)
+    footer_match = re.search(r"^\s*<footer\b", s, re.MULTILINE)
     if not footer_match:
         raise SystemExit("App footer insertion point not found")
     position = footer_match.start()
-    s = s[:position] + security_render + "\\n" + s[position:]
+    s = s[:position] + security_render + "\n" + s[position:]
 
 
 overlay_anchor = "    </main>\n    {showForm&&"
@@ -141,7 +141,7 @@ if manifest.exists():
     if "android.permission.USE_BIOMETRIC" not in manifest_text:
         manifest_text = manifest_text.replace("<manifest", "<manifest", 1)
         close = manifest_text.find(">")
-        manifest_text = manifest_text[:close+1] + "\\n" + permission + manifest_text[close+1:]
+        manifest_text = manifest_text[:close+1] + "\n" + permission + manifest_text[close+1:]
         manifest.write_text(manifest_text)
 style = root / "src" / "style.css"
 style.write_text(style.read_text() + """
