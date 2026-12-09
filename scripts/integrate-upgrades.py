@@ -33,8 +33,6 @@ if "import Upgrades from './upgrades/Upgrades'" not in s:
 native_imports = "\nimport { Capacitor } from '@capacitor/core'\nimport { App as CapacitorApp } from '@capacitor/app'\nimport { NativeBiometric } from '@capgo/capacitor-native-biometric'"
 if "from '@capgo/capacitor-native-biometric'" not in s:
     s = s.replace("import Upgrades from './upgrades/Upgrades'", "import Upgrades from './upgrades/Upgrades'" + native_imports, 1)
-if "import { Printer } from '@capgo/capacitor-printer'" not in s:
-    s = s.replace("import { NativeBiometric } from '@capgo/capacitor-native-biometric'", "import { NativeBiometric } from '@capgo/capacitor-native-biometric'\nimport { Printer } from '@capgo/capacitor-printer'", 1)
 
 if "const [biometricEnabled" not in s:
     anchor = "  const [inviteInput,setInviteInput] = useState('')\n"
@@ -112,15 +110,20 @@ if "async function enableBiometricLock" not in s:
         raise SystemExit("Biometric functions anchor not found")
     s = s.replace(anchor, patch, 1)
 
-s = s.replace("['Upgrades',PiggyBank]]", "['Upgrades',PiggyBank],['Security',ShieldCheck]]", 1)
+# Add both new destinations to the existing sidebar.
+s = s.replace("['Family',Users]]", "['Family',Users],['Upgrades',PiggyBank],['Security',ShieldCheck]]", 1)
+upgrades_render = """      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/>}
 security_render = """      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}
-"""
-if "tab==='Security'&&" not in s:
+if "tab==='Upgrades'&&" not in s or "tab==='Security'&&" not in s:
     main_close = re.search(r"^\s*</main>", s, re.MULTILINE)
     if not main_close:
         raise SystemExit("App main content insertion point not found")
     position = main_close.start()
-    s = s[:position] + security_render + "\n" + s[position:]
+    if "tab==='Upgrades'&&" not in s:
+        s = s[:position] + upgrades_render + "\\n" + s[position:]
+        position += len(upgrades_render) + 1
+    if "tab==='Security'&&" not in s:
+        s = s[:position] + security_render + "\\n" + s[position:]
 
 
 overlay_anchor = "    </main>\n    {showForm&&"
