@@ -1,7 +1,22 @@
+import json
 from pathlib import Path
 from shutil import copyfile
 
 root = Path("family-finance")
+package_file = root / "package.json"
+package_data = json.loads(package_file.read_text())
+package_data.setdefault("dependencies", {}).update({
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capgo/capacitor-native-biometric": "^8.9.3",
+    "@capgo/capacitor-printer": "^8.1.11",
+})
+package_data.setdefault("devDependencies", {}).update({
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+})
+package_file.write_text(json.dumps(package_data, indent=2) + "\n")
+
 target = root / "src" / "upgrades"
 target.mkdir(parents=True, exist_ok=True)
 copyfile("upgrades/Upgrades.jsx", target / "Upgrades.jsx")
@@ -9,32 +24,111 @@ copyfile("upgrades/Upgrades.jsx", target / "Upgrades.jsx")
 p = root / "src" / "App.jsx"
 s = p.read_text()
 old_import = "import { supabase, isConfigured } from './supabase'"
-new_import = old_import + "\nimport Upgrades from './upgrades/Upgrades'"
 if "import Upgrades from './upgrades/Upgrades'" not in s:
     if old_import not in s:
         raise SystemExit("App.jsx import anchor not found")
-    s = s.replace(old_import, new_import)
+    s = s.replace(old_import, old_import + "\nimport Upgrades from './upgrades/Upgrades'", 1)
 
-realtime_anchor = "      .on('postgres_changes',{event:'*',schema:'public',table:'recurring_transactions',filter:\`family_id=eq.\${family.id}\`},()=>loadData())"
-realtime_add = realtime_anchor + "\n" + "\n".join([
-    "      .on('postgres_changes',{event:'*',schema:'public',table:'savings_goals',filter:\`family_id=eq.\${family.id}\`},()=>loadData())",
-    "      .on('postgres_changes',{event:'*',schema:'public',table:'loans_debts',filter:\`family_id=eq.\${family.id}\`},()=>loadData())",
-    "      .on('postgres_changes',{event:'*',schema:'public',table:'loan_repayments',filter:\`family_id=eq.\${family.id}\`},()=>loadData())",
-    "      .on('postgres_changes',{event:'*',schema:'public',table:'assets',filter:\`family_id=eq.\${family.id}\`},()=>loadData())",
-    "      .on('postgres_changes',{event:'*',schema:'public',table:'liabilities',filter:\`family_id=eq.\${family.id}\`},()=>loadData())"
-])
-if "table:'savings_goals'" not in s:
-    if "      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())" not in s:
-        raise SystemExit("Realtime subscription anchor not found")
-    s = s.replace("      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())", "      .on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'savings_goals',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'loans_debts',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'loan_repayments',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'assets',filter:`family_id=eq.${family.id}`},()=>loadData())\n      .on('postgres_changes',{event:'*',schema:'public',table:'liabilities',filter:`family_id=eq.${family.id}`},()=>loadData())")
+native_imports = "\nimport { Capacitor } from '@capacitor/core'\nimport { App as CapacitorApp } from '@capacitor/app'\nimport { NativeBiometric } from '@capgo/capacitor-native-biometric'"
+if "from '@capgo/capacitor-native-biometric'" not in s:
+    s = s.replace("import Upgrades from './upgrades/Upgrades'", "import Upgrades from './upgrades/Upgrades'" + native_imports, 1)
 
-s = s.replace("['Family',Users]]", "['Family',Users],['Upgrades',PiggyBank]]")
-anchor = "      <footer>Family Finance · Private family records · PKR · Cloud sync enabled</footer>"
-render = "      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }\n" + anchor
-if "tab==='Upgrades'&&<Upgrades" not in s:
+if "const [biometricEnabled" not in s:
+    anchor = "  const [inviteInput,setInviteInput] = useState('')\n"
+    patch = anchor + """  const [biometricEnabled,setBiometricEnabled] = useState(()=>localStorage.getItem('family-finance-biometric-lock')==='true')
+  const [isLocked,setIsLocked] = useState(()=>localStorage.getItem('family-finance-biometric-lock')==='true')
+  const [biometricBusy,setBiometricBusy] = useState(false)
+  const [biometricError,setBiometricError] = useState('')
+"""
     if anchor not in s:
-        raise SystemExit("App.jsx render anchor not found")
-    s = s.replace(anchor, render)
+        raise SystemExit("Biometric state anchor not found")
+    s = s.replace(anchor, patch, 1)
+
+if "appStateChange" not in s:
+    anchor = "  useEffect(()=>{ if(session) loadData() },[session,loadData])\n"
+    patch = anchor + """  useEffect(()=>{
+    if(session?.user && biometricEnabled) setIsLocked(true)
+  },[session?.user?.id])
+  useEffect(()=>{
+    if(!biometricEnabled || !session || !Capacitor.isNativePlatform()) return
+    let active = true
+    let appStateHandle
+    CapacitorApp.addListener('appStateChange', ({isActive})=>{
+      if(active && !isActive) setIsLocked(true)
+    }).then(handle=>{appStateHandle=handle}).catch(()=>{})
+    const onVisibilityChange=()=>{if(document.visibilityState==='hidden')setIsLocked(true)}
+    document.addEventListener('visibilitychange',onVisibilityChange)
+    return ()=>{
+      active=false
+      document.removeEventListener('visibilitychange',onVisibilityChange)
+      appStateHandle?.remove()
+    }
+  },[biometricEnabled,session])
+"""
+    if anchor not in s:
+        raise SystemExit("Biometric lifecycle anchor not found")
+    s = s.replace(anchor, patch, 1)
+
+if "async function enableBiometricLock" not in s:
+    anchor = "  async function signIn(e){"
+    patch = """  async function enableBiometricLock(){
+    setBiometricError('')
+    if(!Capacitor.isNativePlatform()){setBiometricError('Biometric protection is available in the installed Android app.');return}
+    setBiometricBusy(true)
+    try{
+      const availability=await NativeBiometric.isAvailable()
+      if(!availability.isAvailable) throw new Error('No enrolled fingerprint or supported biometric is available on this device. Set up biometrics in Android settings first.')
+      await NativeBiometric.verifyIdentity({reason:'Unlock Family Finance',subtitle:'Protect your household accounts',description:'Confirm your identity to enable app protection.'})
+      localStorage.setItem('family-finance-biometric-lock','true')
+      setBiometricEnabled(true)
+      setIsLocked(false)
+      setNotice('Biometric app lock enabled.')
+    }catch(e){setBiometricError(e?.message||'Could not enable biometric protection.')}
+    finally{setBiometricBusy(false)}
+  }
+  async function unlockWithBiometric(){
+    setBiometricBusy(true);setBiometricError('')
+    try{
+      await NativeBiometric.verifyIdentity({reason:'Unlock Family Finance',subtitle:'Your family finances are protected'})
+      setIsLocked(false)
+    }catch(e){setBiometricError(e?.message||'Authentication was not completed.')}
+    finally{setBiometricBusy(false)}
+  }
+  function disableBiometricLock(){
+    localStorage.removeItem('family-finance-biometric-lock')
+    setBiometricEnabled(false);setIsLocked(false);setBiometricError('')
+    setNotice('Biometric app lock disabled.')
+  }
+  async function usePasswordInstead(){
+    localStorage.removeItem('family-finance-biometric-lock')
+    setBiometricEnabled(false);setIsLocked(false)
+    await signOut()
+  }
+""" + anchor
+    if anchor not in s:
+        raise SystemExit("Biometric functions anchor not found")
+    s = s.replace(anchor, patch, 1)
+
+s = s.replace("['Upgrades',PiggyBank]]", "['Upgrades',PiggyBank],['Security',ShieldCheck]]", 1)
+security_anchor = "      {tab==='Upgrades'&&<Upgrades familyId={familyId} accounts={accountBalances} transactions={transactions} onRefresh={loadData} userId={session.user.id}/> }"
+security_render = """      {tab==='Security'&&<section className="panel section-gap"><PanelHead title="App security"/><p className="muted">Add an extra layer of protection when you leave Family Finance open on this phone.</p><div className="upgrade-item"><b>Fingerprint / biometric app lock</b><p>{biometricEnabled?'Enabled on this device. The app locks when it goes into the background.':'Disabled. Your normal account password remains your sign-in protection.'}</p>{biometricEnabled?<button className="secondary" onClick={disableBiometricLock}>Turn off biometric lock</button>:<button className="primary" onClick={enableBiometricLock} disabled={biometricBusy}>{biometricBusy?'Checking device…':'Enable biometric lock'}</button>}{biometricError&&<p className="error-banner">{biometricError}</p>}</div><p className="hint">Biometric locking uses Android's native authentication prompt. It does not replace your Supabase account password.</p></section>}
+""" + security_anchor
+if "tab==='Security'&&" not in s:
+    if security_anchor not in s:
+        raise SystemExit("Security render anchor not found")
+    s = s.replace(security_anchor, security_render, 1)
+
+overlay_anchor = "    </main>\n    {showForm&&"
+overlay = """    </main>
+    {isLocked&&biometricEnabled&&session&&<div className="biometric-lock"><div className="biometric-lock-card"><div className="brand-mark"><ShieldCheck size={30}/></div><h2>Family Finance is locked</h2><p>Your household accounts are protected. Confirm your identity to continue.</p><button className="primary full" onClick={unlockWithBiometric} disabled={biometricBusy}>{biometricBusy?'Waiting for authentication…':'Unlock with biometrics'}</button>{biometricError&&<p className="error-banner">{biometricError}</p>}<button className="text-button full" onClick={usePasswordInstead}>Use account password instead</button></div></div>}
+    {showForm&&"""
+if "biometric-lock-card" not in s:
+    if overlay_anchor not in s:
+        raise SystemExit("Biometric overlay anchor not found")
+    s = s.replace(overlay_anchor, overlay, 1)
+
+# Include native biometric permission in the freshly generated Android manifest.
+p.write_text(s)
 style = root / "src" / "style.css"
 style.write_text(style.read_text() + """
 .upgrade-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
@@ -50,7 +144,12 @@ style.write_text(style.read_text() + """
 .upgrade-item small{display:block;margin:5px 0}
 .upgrade-item .secondary{margin-top:8px}
 .upgrade-foot{display:flex;align-items:center;gap:7px;font-size:11px;margin-top:18px}
+.biometric-lock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#0e3028f5,#153e31f7);backdrop-filter:blur(12px)}
+.biometric-lock-card{width:min(100%,390px);padding:30px 24px;text-align:center;background:#fff;border:1px solid #e4eee7;border-radius:22px;box-shadow:0 25px 80px #061c15aa}
+.biometric-lock-card .brand-mark{margin:0 auto 18px;width:58px;height:58px;display:grid;place-items:center}
+.biometric-lock-card h2{font:800 22px Manrope,sans-serif;color:#173e31}
+.biometric-lock-card p{color:#6c8074;line-height:1.6}
+.biometric-lock-card .primary{width:100%;justify-content:center;margin:12px 0}
 @media(max-width:700px){.upgrade-grid{grid-template-columns:1fr}.upgrade-tabs button{flex:1;font-size:11px;padding:9px 7px}}
 @media print{.sidebar,.topbar,.upgrade-tabs,.upgrade-form,.delete-button,.primary,.secondary,footer{display:none!important}.main{margin:0;padding:0}.panel{box-shadow:none;border:0}.upgrade-item{break-inside:avoid}}
 """)
-p.write_text(s)
