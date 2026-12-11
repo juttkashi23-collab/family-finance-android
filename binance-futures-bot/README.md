@@ -30,7 +30,7 @@ cp .env.example .env
 python -m bot.runner
 ```
 
-The first run uses public market data and does not require API credentials. Review the output and run tests with `python -m unittest discover -s tests -v`.
+The first run uses public market data and does not require API credentials. Review the output and run tests with `python -m unittest discover -s tests -t . -v`.
 
 ## Next milestones
 1. Historical-data downloader and realistic backtester (fees, funding, slippage).
